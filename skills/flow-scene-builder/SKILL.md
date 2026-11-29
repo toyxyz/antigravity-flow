@@ -3,9 +3,8 @@ name: flow-scene-builder
 description: >-
   Assemble, sequence, extend, edit, and export multi-shot videos inside Google Flow's
   Scenes view and Clip/Scene Editor (/project/<id>/edit/<clipId>) via Antigravity's
-  built-in browser. Use when the user wants to combine generated Flow clips into a
-  scene timeline, extend a shot, extract a frame with Save frame, run in-place video
-  edits, or download the finished video.
+  built-in browser. Combine existing clips, extract frames, prepare extensions
+  and inline edits for the user to start, or download the finished video.
 ---
 
 # Flow Scene Builder (Scenes & Timeline Editor)
@@ -18,9 +17,8 @@ Operate Google Flow's **`Scenes`** view and **Clip/Scene Editor** (`/project/<pr
 
 Follow `rules/AGENTS.md`:
 - Reuse the active Flow `browser` subagent (`send_message`) so the project tab and generated clip library remain open.
-- Respect `checkpoint` vs. `auto` mode:
-  - Creating a scene, adding/reordering existing clips (`Add to scene`, `Add clip`), `Save frame`, and `Download media` do **not** consume credits and can run directly.
-  - **`Extend`** and inline video edits (`"Describe how to edit this video..."`) invoke video generation and **do** consume credits — confirm first in `checkpoint` mode, or run directly in `auto` mode.
+- Create scenes, add or reorder existing clips, save frames, and directly download existing media as requested.
+- Tell the browser subagent to leave controls that start extensions, inline edits, and new export processing for the user.
 
 ## Workflow
 
@@ -45,18 +43,17 @@ Instruct the `browser` subagent:
 ### Step 3: Extend, Edit, or Extract Frames
 
 - **Save frame** (no credits): Scrub to the desired timestamp in the player and click **`Save frame`** to capture a clean keyframe asset for downstream `Frames` generation.
-- **Extend** (consumes credits):
-  - In `checkpoint` mode: Confirm the extension prompt and model before triggering generation.
-  - In `auto` mode: Open the timeline **`Add clip`** menu -> select **`Extend`**, enter the continuation prompt, trigger generation, and verify the new segment attaches cleanly to the timeline.
-- **In-place Video Edit** (consumes credits):
-  - In the editor's bottom composer (`"Describe how to edit this video..."`), optionally attach Ingredients via `+`, choose `Select model family` (`Omni 1.2 Flash`), and confirm (in `checkpoint` mode) or click **`Start generation`** (in `auto` mode).
+- **Extend**: Open the timeline **`Add clip`** menu. If **`Extend`** opens a composer, enter the continuation prompt and set the model there. If **`Extend`** starts generation immediately, leave that menu item for the user.
+- **In-place video edit**: Enter the prompt in `"Describe how to edit this video..."`, attach requested Ingredients via `+`, and set `Select model family` where available. Leave **`Start generation`** for the user.
+- For either generation job, keep the prepared controls visible and report the prompt, model, references, and live credit cost if shown. Tell the user which control to click in Flow. After the user starts the job, inspect the new segment or edit in the timeline.
 
 ### Step 4: Preview & Download Final Video
 
 Instruct the `browser` subagent:
 1. Use the player controls (`Play`, `Skip to previous clip`, `Skip to next clip`) to verify clip transitions and check for any error badges.
-2. Click **`Download media`** in the top bar of the editor, or click **`Done editing scene`** / **`Done`** and use `More options` -> **`Download`** on the card to select from the 4-option submenu (`270p Animated GIF`, `720p Original size`, `1080p Upscaled`, or `4K Upscaled · 50 credits` — confirm first in `checkpoint` mode if selecting `4K Upscaled · 50 credits`). Project-wide export is also available via top-right `More options` -> **`Download project`**.
-3. Wait for the download to finish and return the downloaded file path.
+2. Locate **`Download media`** in the editor, or use **`Done editing scene`** / **`Done`** to reach the card's `More options` -> **`Download`** submenu (`270p Animated GIF`, `720p Original size`, `1080p Upscaled`, `4K Upscaled · 50 credits`). Project-wide export is available in `More options` -> **`Download project`**.
+3. Select the requested option if it directly downloads existing media. If it starts a new render, upscale, or paid export, leave the final control visible for the user to click. The user selects **`4K Upscaled · 50 credits`** directly in Flow.
+4. Track the download after it starts and return the downloaded file path.
 
 ### Step 5: Organize Local Output & Summarize
 

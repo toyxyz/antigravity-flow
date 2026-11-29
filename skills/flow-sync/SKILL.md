@@ -61,6 +61,7 @@ Apply targeted edits across the plugin:
 - Update `rules/AGENTS.md` if entry URLs, auth signals, credit-gating actions, or sandbox constraints changed.
 - Update `skills/flow-director/`, `skills/flow-ingredients/`, `skills/flow-generate/`, `skills/flow-scene-builder/`, and `skills/flow-tools/` (and their `references/`) to reflect all **Added** and **Changed** items and **delete** all **Removed / Obsolete** instructions.
 - If Flow introduced a major new top-level capability that does not fit any existing skill, scaffold a new `skills/flow-<capability>/SKILL.md` and document it in `README.md`.
+- Apply the user-click rule in `rules/AGENTS.md` to every new or changed job that these instructions cover.
 - Update `plugin.json` (`version` bump if appropriate, `description`, `suggestedPrompts`) and update the baseline snapshot date and changelog notes in [Audit Checklist](./references/audit-checklist.md).
 
 ### Step 5: Verify Integrity & Plugin Discovery

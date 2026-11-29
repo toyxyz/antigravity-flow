@@ -1,44 +1,40 @@
 ---
 name: flow-generate
 description: >-
-  Generate video shots in Google Flow (Video -> Ingredients or Video -> Frames)
-  via Antigravity's built-in browser. Supports Omni 1.2 Flash and Veo 3.1 model
-  selection, resolution/duration/output count configuration, exact pre-flight credit
-  checks, batch storyboard execution, visual inspection, and downloading clips in
-  checkpoint or full-auto mode.
+  Prepare video shots in Google Flow (Video -> Ingredients or Video -> Frames)
+  via Antigravity's built-in browser. Enter prompts, upload and attach references,
+  select models and resolution, and check the live credit cost. The user starts
+  each shot in the browser. Inspect and download completed clips on request.
 ---
 
 # Flow Generate (Shot Generation & Iteration)
 
-Drive Google Flow (`https://flow.google.com`) via Antigravity's built-in `browser` subagent to generate individual video shots or execute a full multi-shot batch from `storyboard.md`.
+Use Antigravity's built-in `browser` subagent to prepare individual shots or walk through the shot list in `storyboard.md`. The user starts each shot in Google Flow (`https://flow.google.com`).
 
 ## Prerequisites & Shared Rules
 
 Follow `rules/AGENTS.md`:
 - Reuse the active Flow `browser` subagent (`send_message`) whenever one is already open; otherwise invoke a new `browser` subagent (`Model: "flash"`) directly at `https://flow.google.com/` and apply the Fast-Path Authentication Check before pausing for login.
-- Respect the detected autonomy mode (`checkpoint` by default; `auto` when the user prompt requests full-auto execution).
+- Include the user-click boundary in the instructions sent to the browser subagent.
 - Always pause for Google sign-in, CAPTCHA, or credit/payment blocks (`PAYMENT_REQUIRED`).
 
 ## Workflow
 
-### Step 1: Resolve Shot Specification(s) & Autonomy Mode
+### Step 1: Resolve Shot Specifications
 
 Determine what is being generated:
 - **Single shot**: Prompt (including explicit camera direction and audio cues, since Flow has no separate Camera Control menu), Video type (`Ingredients` for Text-to-Video / Ingredients-to-Video, or `Frames` for Start/End keyframe animation), Ingredients (`@handles`), keyframes (if any), aspect ratio (`16:9` or `9:16`), model (`Omni 1.2 Flash`, `Veo 3.1 - Lite [Lower Priority]`, `Veo 3.1 - Lite`, etc.), resolution (`360p` / `720p` for Omni), duration (`4s` / `6s` / `8s` / `10s`), and output count (`x1`–`x4`).
-- **Batch from `storyboard.md`**: Read the shot list (`S01..Sn`) and note which shots are still pending.
-- **Autonomy mode**:
-  - Check the user's current prompt (and `storyboard.md` header) for full-auto cues in any language (e.g., `"auto mode"`, `"full-auto"`, `"run unattended"`, `"batch without asking"`).
-  - Default to `checkpoint` mode if unspecified.
+- **Multiple shots from `storyboard.md`**: Read the shot list (`S01..Sn`) and prepare one pending shot at a time in the composer.
 
-### Step 2: Stage Local Keyframes (If Using `Video` -> `Frames`)
+### Step 2: Stage Local References
 
-For any shot requiring local `Start` or `End` keyframes:
-1. Copy each keyframe image to `<Artifact Directory Path>/browser_sandbox/uploads/<filename>` (single-segment filename).
+For local `Start` or `End` keyframes or other references supported by the selected model and video type:
+1. Copy each image, video, or other supported media file to `<Artifact Directory Path>/browser_sandbox/uploads/<filename>` (single-segment filename).
 2. Pass only the bare `<filename>` to the `browser` subagent.
 
-### Step 3: Configure Manual Mode & Check Exact Credit Cost
+### Step 3: Fill the Composer and Check the Credit Cost
 
-Instruct the `browser` subagent to prepare the composer (without clicking `Start generation` yet in `checkpoint` mode):
+Instruct the `browser` subagent to prepare the composer and leave **`Start generation`** for the user:
 1. Ensure the target Flow project is open.
 2. **Switch to Manual Mode**: Verify the bottom composer's **`Flow Agent` toggle is OFF** (`aria-pressed="false"`), so direct generation controls are visible.
 3. Click **`Settings trigger`** and configure:
@@ -50,21 +46,16 @@ Instruct the `browser` subagent to prepare the composer (without clicking `Start
    - **Model (`Select model family`)**: e.g., `Omni 1.2 Flash`, `Veo 3.1 - Lite [Lower Priority]` (0 credits on ULTRA), `Veo 3.1 - Lite`, or another requested model
    - **Resolution & Length / Duration**: e.g., `360p` or `720p` and `Length` slider for `Omni 1.2 Flash`, or `4s` / `6s` / `8s` for `Veo 3.1`
    - **Output count**: `x1`, `x2`, `x3`, or `x4`
-4. Read the exact live credit indicator at the bottom of the Settings popover: **`Generating will use <N> credits`**.
+4. Upload and attach the needed Ingredients (`+` -> `Upload media` or `Add to prompt`, or an `@` mention) or fill the `Start` and `End` slots as required in `Frames` mode.
+5. Enter the shot prompt into `"What do you want to create?"`. Verify the selections and attached references, then read **`Generating will use <N> credits`** from the Settings popover if shown.
 
-### Step 4: Pre-Generation Checkpoint (In `checkpoint` Mode Only)
+### Step 4: Hand Off the Prepared Shot
 
-- **In `checkpoint` mode**: Present a concise pre-flight table (Shot ID, Video Type, Model, Resolution/Duration, Output Count, **exact credit cost from Flow UI**, Ingredients/Frames, Prompt summary) and ask the user to confirm before clicking **`Start generation`**. Also mention they can reply `"switch to auto mode"` to run the remaining shots without per-shot prompts.
-- **In `auto` mode**: Skip this confirmation and proceed directly to Step 5.
+Leave the prepared composer visible in the same tab. Report the shot ID, prompt summary, selected model and settings, attached references, and the live credit cost if shown. Tell the user to click **`Start generation`** (the arrow button) in the Flow browser. Wait for that click before continuing.
 
-### Step 5: Execute Shot Generation in Browser
+### Step 5: Verify the User-Started Job
 
-Send semantic instructions to the `browser` subagent for each shot (or sequential batch):
-1. Attach any required Ingredients (`+` -> `Add to prompt` or `@` mention) or upload `Start` / `End` frames (`Frames` mode).
-2. Enter the prompt text into `"What do you want to create?"`.
-3. Click **`Start generation`** (arrow button).
-4. Wait for the generation progress indicator to complete (video generation typically takes 30 seconds to several minutes; wait patiently without refreshing unless stuck).
-5. Verify the rendered video card(s) appear under `All media` / `Videos` with no error banner, policy block, or credit exhaustion notice.
+After the user clicks, verify in the same tab that a new generation is in progress or that new video cards have appeared under `All media` / `Videos`. Monitor the job and report any error, policy block, or credit issue. If a retry is needed, prepare it for a fresh user click.
 
 ### Step 6: Inspect, Iterate, or Download
 
@@ -73,15 +64,13 @@ Send semantic instructions to the `browser` subagent for each shot (or sequentia
 - **Download submenu (`More options` -> `Download`)**: Clicking/hovering `Download` opens a 4-option format/resolution submenu:
   - `270p Animated GIF` (0 credits)
   - `720p Original size` (0 credits)
-  - `1080p Upscaled` (0 credits — recommended default for clean local exports)
-  - `4K Upscaled · 50 credits` (consumes 50 credits — confirm first in `checkpoint` mode before selecting)
-- **In `checkpoint` mode**: Report the generated takes and ask whether to `Favorite` / keep, `Reuse prompt` to re-roll, switch model/resolution (e.g., `360p` -> `720p` on `Omni 1.2 Flash`), `Add to scene`, or `Download` (specifying resolution tier).
-- **In `auto` mode**:
-  - If a shot fails with a transient error, retry once automatically; if blocked by a safety/policy filter, lightly soften the phrasing once or log the block and continue with remaining shots.
-  - `Favorite` the best take per shot (or click `More options` -> `Add to scene` if assembling next) and `Download` clips if local export was requested.
+  - `1080p Upscaled` (the user selects it if it starts a new upscale)
+  - `4K Upscaled · 50 credits` (the user selects this directly in Flow)
+- Report the generated takes. Carry out requested organization or direct downloads of existing media. `Reuse prompt` can prepare a new take for the user to start.
 
 ### Step 7: Sync Outputs & Status
 
 - Update shot status (e.g., `generated`, `favorited`, `added-to-scene`, `downloaded`) in `storyboard.md` if present.
 - If clips were downloaded, copy/organize them into the requested local output directory (e.g., `./outputs/shots/S01.mp4`) with clean shot-numbered filenames.
+- Prepare the next requested shot and hand it off for its own click.
 - Hand off to `flow-scene-builder` if the user wants to sequence, extend, edit, and export the final film.

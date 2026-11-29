@@ -1,12 +1,11 @@
 ---
 name: flow-tools
 description: >-
-  Discover, launch, and operate Google Flow's built-in Tools (/project/<id>/tools:
-  My Tools, Community spotlight creatives, and curated Templates) and build custom
-  interactive creative mini-apps with Create tool (/project/<id>/create-tool) via
-  Antigravity's built-in browser. Use when the user wants to apply specialized visual
-  effects, build posters, resize/stitch clips, explore camera angles, or create a
-  custom zero-credit creative tool inside Google Flow.
+  Discover and configure Google Flow's Tools (/project/<id>/tools) and prepare
+  custom tool prompts in Create tool (/project/<id>/create-tool) via Antigravity's
+  built-in browser. Use for visual effects, posters, clip resizing or stitching,
+  camera angle exploration, and custom creative tools. The user starts tool runs
+  and tool generation in Flow.
 ---
 
 # Flow Tools (Explore Tools & Create Custom Tools)
@@ -17,9 +16,7 @@ Operate Google Flow's **`Explore tools`** ecosystem (`/project/<projectId>/tools
 
 Follow `rules/AGENTS.md`:
 - Reuse the active Flow `browser` subagent (`send_message`) whenever one is open; otherwise open `https://flow.google.com/` directly (`Model: "flash"`) and run the Fast-Path Authentication Check.
-- Respect `checkpoint` vs. `auto` mode:
-  - Browsing tools and **building a new custom tool in `Create tool`** currently cost **0 credits** (`"Creating tools does not currently cost credits"`).
-  - Running generative steps inside an opened tool may consume credits depending on the underlying model — confirm first in `checkpoint` mode when a tool action triggers paid generation.
+- Tell the browser subagent to leave the final tool run or creation action for the user, even if Flow shows zero credits.
 
 ## Workflow A: Run an Existing Flow Tool (`Explore tools`)
 
@@ -36,15 +33,15 @@ If the tool requires uploading a local image or video:
 1. Copy the file to `<Artifact Directory Path>/browser_sandbox/uploads/<filename>` (single-segment filename).
 2. Pass only the bare `<filename>` to the `browser` subagent.
 
-### Step 3: Open & Run the Tool in Browser
+### Step 3: Open, Configure, and Hand Off the Tool
 
 Instruct the `browser` subagent:
 1. Inside the active Flow project, click **`Tools`** in the left sidebar (navigates to `/project/<projectId>/tools`).
 2. Select the target tab (`My Tools`, `Community`, or `Templates`) in the top radio group.
-3. Locate and open the requested tool card.
-4. Upload staged media (or select existing project assets) and configure the tool's controls according to the user's goal.
-5. In `checkpoint` mode, pause before clicking any credit-consuming generation action; in `auto` mode, run end-to-end.
-6. Verify the output visually, save to the project or download to local disk if requested, and return the result.
+3. Locate and open the requested tool card if opening it only shows its configuration. If that action starts a run, leave it for the user.
+4. Upload staged media (or select existing project assets) and configure the tool's controls. If a control immediately starts the tool, leave it for the user.
+5. Report the prepared inputs, settings, and live credit cost if shown. Keep the tool visible and tell the user to click its **`Run`**, **`Apply`**, or equivalent execution control in Flow.
+6. After the user starts the tool, verify the output visually. Save it to the project or download existing media if requested.
 
 ## Workflow B: Build a Custom Tool (`Create tool`)
 
@@ -57,10 +54,10 @@ Before opening `Create tool`, clarify or draft a crisp specification covering:
 - **Interactive controls**: Sliders, preset buttons, style selectors, or sidebar parameters.
 - **Output & export**: Preview player/canvas and save/download behavior.
 
-### Step 2: Generate the Tool in Browser
+### Step 2: Prepare the Tool Prompt in Browser
 
 Instruct the `browser` subagent:
 1. Click **`Create tool`** in the left sidebar (or **`Create New`** under `My Tools`), opening `/project/<projectId>/create-tool` (`New tool`).
-2. Either click one of the starter presets (`Voice over`, `Time stretcher`, `Style morph`) or enter the custom specification into the bottom prompt box (`"Build a retro pixel effect app with a large upload drop zone and a settings sidebar."`).
-3. Click **`Start generation`** (0 credits) and wait for the generated mini-app to render.
-4. Visually inspect the generated tool UI, report any missing controls or layout issues, and offer to iterate on the tool prompt or run it on the user's project media.
+2. Choose a starter preset if it only fills the prompt (`Voice over`, `Time stretcher`, `Style morph`), or enter the custom specification in the bottom prompt box. Leave any preset that submits immediately for the user.
+3. Keep the prepared prompt visible and tell the user to click **`Start generation`** in Flow. Report the displayed credit cost if shown.
+4. After the user starts generation, inspect the new tool UI and report any missing controls or layout issues. Prepare iterations or subsequent tool runs for their own user click.

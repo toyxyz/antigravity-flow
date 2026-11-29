@@ -16,7 +16,7 @@ Turn a creative idea, script, or reference brief into a structured, execution-re
 
 - The user wants to plan a short film, commercial, music video, or multi-shot sequence for Google Flow.
 - The user wants to refine or translate rough ideas into Flow-optimized cinematic prompts.
-- The user wants a structured `storyboard.md` that downstream skills (`flow-ingredients`, `flow-generate`, `flow-scene-builder`) can execute in either `checkpoint` or `auto` mode.
+- The user wants a structured `storyboard.md` that downstream skills can use to prepare Ingredients, shots, and a scene for user-initiated generation.
 
 ## Workflow
 
@@ -31,7 +31,6 @@ Extract from the user's request (ask briefly only if critical parameters are mis
   - **Hero / final video**: `Omni 1.2 Flash` at `720p` (best character and scene consistency, fewer jump cuts) or `Veo 3.1 - Quality` (note: check deprecation labels in the Flow picker, e.g., models marked `Leaving ...`).
   - **Image Ingredients**: `Nano Banana 2.1` (default), `Nano Banana 2 Lite`, or `Nano Banana Pro` with `Thinking level` (`Low` / `Medium` / `High`).
 - **Existing Local Assets**: Any local character sheets, product photos, voices, or keyframes the user already has on disk.
-- **Autonomy Preference**: Check whether the user requested `auto` mode (e.g., `"auto mode"`, `"full-auto"`, `"run unattended"`, or equivalent phrasing in any language) or default `checkpoint` mode, and record it in the plan header.
 
 ### Step 2: Design Consistent Ingredients
 
@@ -72,7 +71,6 @@ Write the plan to a clean Markdown file (e.g., `storyboard.md` in the project wo
 - **Aspect Ratio**: 16:9
 - **Default Video Model**: Omni 1.2 Flash (720p, 8s) / Veo 3.1 - Lite [Lower Priority] (draft)
 - **Default Image Model**: Nano Banana 2.1 (Thinking: Medium)
-- **Autonomy Mode**: checkpoint | auto
 
 ## Ingredients
 
@@ -91,8 +89,6 @@ Write the plan to a clean Markdown file (e.g., `storyboard.md` in the project wo
 - **Scene Transition**: Add to scene -> Cut to S02 (or Extend)
 ```
 
-### Step 5: Hand Off to Execution
+### Step 5: Hand Off to Flow Setup
 
-Present the storyboard summary and clearly offer the next step:
-- Proceed to `flow-ingredients` (to create/upload the Ingredients in Google Flow) and `flow-generate` (to render the shots).
-- Remind the user they can proceed in **checkpoint mode** (confirming exact credit cost before clicking `Start generation`) or reply with **"run in auto mode"** to execute the full pipeline end-to-end.
+Present the storyboard summary. When the user requests setup, use `flow-ingredients` to upload or prepare Ingredients and `flow-generate` to enter the shot prompt, references, and settings. The user clicks `Start generation` for each prepared generation job in the Flow browser.
